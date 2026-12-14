@@ -61,8 +61,8 @@ export default function LocationMap({
   value: GeolocationPoint | null;
   onChange: (p: GeolocationPoint) => void;
 }) {
-  // Centre par défaut sur Cotonou (à adapter au dépôt). Dépend de env.HUB_*.
-  const center = value ?? { lat: 6.3703, lng: 2.3912 };
+  // Kinshasa (centre-ville) par défaut.
+  const center = value ?? { lat: -4.3217, lng: 15.3126 };
 
   return (
     <div className="map" role="application" aria-label="Carte de sélection du point de livraison">

@@ -73,7 +73,8 @@ export const checkoutFormSchema = z
     deliveryAddress: z.string().trim().min(3, 'Indiquez une adresse de livraison.').max(500),
     location: locationSchema.nullable(),
     paymentMethod: z.enum(['mobile_money', 'card', 'cash_on_delivery']),
-    phone: phoneSchema.optional(),
+    // Toujours requis : suivi du colis et messages sur la commande.
+    phone: phoneSchema,
   })
   .refine((data) => data.location !== null, {
     message: 'Fournissez votre position GPS sur la carte.',

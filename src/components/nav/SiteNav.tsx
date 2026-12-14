@@ -23,6 +23,7 @@ interface NavLink {
 const LINKS: NavLink[] = [
   { href: '/', label: 'Boutique' },
   { href: '/checkout', label: 'Commande' },
+  { href: '/suivi', label: 'Suivre ma commande' },
 ];
 
 /** Note affichée en tête de boutique pour la rendre accessible. */

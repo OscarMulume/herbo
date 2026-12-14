@@ -122,7 +122,7 @@ export function LocationPicker({ value, onChange, error }: LocationPickerProps) 
             max={90}
             value={value?.lat ?? ''}
             onChange={(e) => updateLatitude(e.target.value)}
-            placeholder="6.3703"
+            placeholder="-4.3217"
           />
         </label>
         <label>
@@ -135,7 +135,7 @@ export function LocationPicker({ value, onChange, error }: LocationPickerProps) 
             max={180}
             value={value?.lng ?? ''}
             onChange={(e) => updateLongitude(e.target.value)}
-            placeholder="2.3912"
+            placeholder="15.3126"
           />
         </label>
       </div>

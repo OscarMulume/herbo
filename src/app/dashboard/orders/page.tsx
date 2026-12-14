@@ -13,7 +13,9 @@
 // ==============================================================================
 
 import { useCallback, useEffect, useState } from 'react';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { createBrowserClient } from '@/lib/supabase/client';
+import { CustomerMessagePanel, type PreparedMessage } from '@/components/dashboard/CustomerMessagePanel';
 import { formatMoney } from '@/lib/utils/formatters';
 import type { Order, OrderStatus } from '@/types';
 
@@ -53,6 +55,13 @@ interface OrderRow extends Order {
   customerName?: string;
   customerPhone?: string;
   itemCount?: number;
+  messages: PreparedMessage[];
+}
+
+/** Livreur sélectionnable (profil au rôle « driver »). */
+interface Driver {
+  id: string;
+  name: string;
 }
 
 /**
@@ -62,13 +71,21 @@ interface OrderRow extends Order {
  */
 function OrderCard({
   order,
+  client,
+  drivers,
   onStatusChange,
+  onDriverChange,
   onMessageSave,
+  onMessageLogged,
   busy,
 }: {
   order: OrderRow;
+  client: SupabaseClient;
+  drivers: Driver[];
   onStatusChange: (id: string, status: OrderStatus) => Promise<void>;
+  onDriverChange: (id: string, driverId: string | null) => Promise<void>;
   onMessageSave: (id: string, message: string) => Promise<void>;
+  onMessageLogged: (id: string, entry: PreparedMessage) => void;
   busy: boolean;
 }) {
   const [message, setMessage] = useState(order.deliveryMessage ?? '');
@@ -125,7 +142,35 @@ function OrderCard({
             </option>
           ))}
         </select>
+        <label className="text-xs font-medium text-gray-500 dark:text-gray-400" htmlFor={`driver-${order.id}`}>
+          Livreur
+        </label>
+        <select
+          id={`driver-${order.id}`}
+          className={`${inputClass} w-auto`}
+          value={order.driverId ?? ''}
+          onChange={(e) => void onDriverChange(order.id, e.target.value || null)}
+        >
+          <option value="">Aucun</option>
+          {drivers.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.name}
+            </option>
+          ))}
+        </select>
       </div>
+      {drivers.length === 0 && (
+        <p className="mt-1 text-xs text-gray-400">
+          Aucun livreur : donnez le rôle « driver » à un compte pour qu&apos;il apparaisse ici.
+        </p>
+      )}
+
+      <CustomerMessagePanel
+        client={client}
+        order={order}
+        history={order.messages}
+        onLogged={(entry) => onMessageLogged(order.id, entry)}
+      />
 
       {/* Message d'instructions de livraison destiné à l'acheteur */}
       <div className="mt-3">
@@ -157,12 +202,14 @@ function OrderCard({
  * Page Commandes & Livraison.
  */
 export default function OrdersPage() {
-  const client = createBrowserClient();
+  // Un seul client par page : recréé à chaque rendu, il relançait le chargement en boucle.
+  const [client] = useState(() => createBrowserClient());
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [savingStatus, setSavingStatus] = useState(false);
   const [savingMessage, setSavingMessage] = useState<string | null>(null);
+  const [drivers, setDrivers] = useState<Driver[]>([]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -200,6 +247,37 @@ export default function OrdersPage() {
         }
       }
 
+      // Livreurs disponibles pour l'affectation.
+      const { data: driverRows } = await client
+        .from('profiles')
+        .select('id, full_name, phone')
+        .eq('role', 'driver');
+      setDrivers(
+        (driverRows ?? []).map((d) => ({
+          id: d.id as string,
+          name: (d.full_name as string | null) || (d.phone as string | null) || 'Livreur sans nom',
+        })),
+      );
+
+      // Journal des messages préparés (lecture admin uniquement, RLS).
+      const messagesByOrder: Record<string, PreparedMessage[]> = {};
+      const orderIds = rows.map((r) => r.id as string);
+      if (orderIds.length > 0) {
+        const { data: logRows } = await client
+          .from('customer_messages')
+          .select('order_id, kind, channel, prepared_at')
+          .in('order_id', orderIds)
+          .order('prepared_at', { ascending: true });
+        for (const m of logRows ?? []) {
+          const key = m.order_id as string;
+          (messagesByOrder[key] ??= []).push({
+            kind: m.kind as PreparedMessage['kind'],
+            channel: m.channel as PreparedMessage['channel'],
+            preparedAt: m.prepared_at as string,
+          });
+        }
+      }
+
       setOrders(
         rows.map((row) => ({
           id: row.id as string,
@@ -219,7 +297,10 @@ export default function OrdersPage() {
           createdAt: row.created_at as string,
           updatedAt: row.updated_at as string,
           customerName: profileMap[row.user_id as string]?.full_name ?? undefined,
-          customerPhone: profileMap[row.user_id as string]?.phone ?? undefined,
+          // Téléphone donné à la commande d'abord, sinon celui du profil.
+          customerPhone:
+            (row.customer_phone as string | null) ?? profileMap[row.user_id as string]?.phone ?? undefined,
+          messages: messagesByOrder[row.id as string] ?? [],
           itemCount: Array.isArray(row.order_items) ? (row.order_items as Array<{ quantity: number }>).reduce((sum, it) => sum + (Number(it.quantity) || 0), 0) : undefined,
         })),
       );
@@ -241,7 +322,7 @@ export default function OrdersPage() {
     try {
       const { error: updateError } = await client
         .from('orders')
-        .update({ status, status_changed_at: new Date().toISOString() })
+        .update({ status })
         .eq('id', id);
       if (updateError) {
         setError(updateError.code === '42501' ? 'Refusé par la sécurité : rôle admin requis.' : (updateError.message ?? 'Impossible de changer le statut.'));
@@ -253,6 +334,27 @@ export default function OrdersPage() {
     } finally {
       setSavingStatus(false);
     }
+  };
+
+  const changeDriver = async (id: string, driverId: string | null) => {
+    setError(null);
+    setSavingStatus(true);
+    try {
+      const { error: updateError } = await client.from('orders').update({ driver_id: driverId }).eq('id', id);
+      if (updateError) {
+        setError(updateError.code === '42501' ? 'Refusé par la sécurité : rôle admin requis.' : (updateError.message ?? 'Impossible d’affecter le livreur.'));
+        return;
+      }
+      setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, driverId } : o)));
+    } catch {
+      setError('Une erreur inattendue est survenue.');
+    } finally {
+      setSavingStatus(false);
+    }
+  };
+
+  const logMessage = (id: string, entry: PreparedMessage) => {
+    setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, messages: [...o.messages, entry] } : o)));
   };
 
   const saveMessage = async (id: string, message: string) => {
@@ -304,9 +406,13 @@ export default function OrdersPage() {
             <OrderCard
               key={order.id}
               order={order}
+              client={client}
+              drivers={drivers}
               busy={savingMessage === order.id || savingStatus}
               onStatusChange={changeStatus}
+              onDriverChange={changeDriver}
               onMessageSave={saveMessage}
+              onMessageLogged={logMessage}
             />
           ))}
         </div>

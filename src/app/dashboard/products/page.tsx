@@ -267,7 +267,7 @@ function ProductForm({
  * Page Gestion du catalogue : liste + formulaire CRUD.
  */
 export default function ProductsPage() {
-  const client = createBrowserClient();
+  const [client] = useState(() => createBrowserClient());
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);

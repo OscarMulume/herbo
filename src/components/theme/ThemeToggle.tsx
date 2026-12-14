@@ -30,12 +30,20 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
-      aria-label={isDark ? 'Passer en mode clair' : 'Passer en mode sombre'}
-      title={isDark ? 'Mode clair' : 'Mode sombre'}
+      aria-label={isDark ? 'Thème nuit actif. Passer au thème jour' : 'Thème jour actif. Passer au thème nuit'}
+      title={isDark ? 'Passer au thème jour' : 'Passer au thème nuit'}
       className="theme-toggle"
+      aria-pressed={mounted ? isDark : undefined}
     >
       {/* Rendu uniquement après montage pour éviter l'écart SSR. */}
-      {mounted ? (isDark ? '🌙' : '☀️') : <span className="theme-toggle-blank" aria-hidden="true" />}
+      {mounted ? (
+        <>
+          <span aria-hidden="true">{isDark ? '🌙' : '☀️'}</span>
+          <span className="theme-toggle-text">{isDark ? 'Nuit' : 'Jour'}</span>
+        </>
+      ) : (
+        <span className="theme-toggle-blank" aria-hidden="true" />
+      )}
     </button>
   );
 }

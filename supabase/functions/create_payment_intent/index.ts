@@ -289,6 +289,19 @@ Deno.serve(async (req) => {
       );
     }
 
+    // 7bis) TÉLÉPHONE DU CLIENT sur la commande : sert au suivi du colis
+    // (numéro de commande + téléphone) et aux messages sur SA commande.
+    // Non bloquant : la commande reste valide même si l'écriture échoue.
+    if (payload.customer_phone) {
+      const { error: phoneError } = await supabase
+        .from('orders')
+        .update({ customer_phone: sanitizePhone(payload.customer_phone) })
+        .eq('id', order.order_id);
+      if (phoneError) {
+        logger.warn('Téléphone client non enregistré', { message: phoneError.message });
+      }
+    }
+
     // 8) CRÉATION DE L'INTENTION DE PAIEMENT chez l'agrégateur.
     const amountMinor = Math.round(order.total_amount * 100);
     const provider = await createProviderIntent(env, payload, amountMinor, order.currency);

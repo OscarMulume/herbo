@@ -2,7 +2,7 @@
 // app/layout.tsx — Layout racine de l'application
 // ==============================================================================
 
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Providers } from '@/components/providers';
 import { SiteNav } from '@/components/nav/SiteNav';
@@ -20,9 +20,18 @@ export const metadata: Metadata = {
   description:
     'E-commerce de remèdes traditionnels, huiles essentielles et produits de santé artisanaux, avec livraison à domicile.',
   manifest: '/herbo/manifest.webmanifest',
-  themeColor: '#1f7a4d',
-  viewport: 'width=device-width, initial-scale=1',
+  referrer: 'strict-origin-when-cross-origin',
   appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Herbo' },
+};
+
+/** Affichage mobile et couleur de la barre du navigateur (jour et nuit). */
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#1f7a4d' },
+    { media: '(prefers-color-scheme: dark)', color: '#111714' },
+  ],
 };
 
 /**
@@ -32,7 +41,17 @@ export const metadata: Metadata = {
  */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fr">
+    <html lang="fr" suppressHydrationWarning>
+      <head>
+        {/* Sécurité (GitHub Pages ne permet pas d'en-têtes HTTP) : pas de plugins,
+            pas de changement de base d'URL, formulaires vers le site seulement,
+            ressources forcées en HTTPS. Les scripts et connexions ne sont pas
+            restreints ici pour ne pas casser l'assistant M-SEC et Supabase. */}
+        <meta
+          httpEquiv="Content-Security-Policy"
+          content="object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+        />
+      </head>
       <body>
         <Providers>
           <SiteNav />

@@ -141,7 +141,7 @@ export function CheckoutForm(_props: CheckoutFormProps) {
       deliveryAddress: address,
       location,
       paymentMethod,
-      phone: phone || undefined,
+      phone,
     });
 
     if (!parsed.success) {
@@ -174,7 +174,9 @@ export function CheckoutForm(_props: CheckoutFormProps) {
         deliveryAddress: address,
         deliveryNotes: notes || null,
         paymentMethod,
-        customerPhone: paymentMethod === 'mobile_money' ? phone : undefined,
+        // Toujours transmis : sert au paiement Mobile Money, au suivi du colis
+        // (numéro de commande + téléphone) et aux messages sur la commande.
+        customerPhone: phone,
       });
       setPaymentResult(result);
       // Après une commande réussie, on vide le panier localement.
@@ -214,9 +216,15 @@ export function CheckoutForm(_props: CheckoutFormProps) {
         </dl>
 
         <p className="hint">
-          Le paiement est confirmé via webhook après validation par l&apos;agrégateur. Un récapitulatif
-          vous sera envoyé.
+          Le paiement est confirmé après validation par l&apos;opérateur. Gardez votre référence : avec votre
+          numéro de téléphone, elle vous permet de suivre votre colis.
         </p>
+        <a
+          className="btn btn-primary btn-lg"
+          href={`/herbo/suivi/?commande=${encodeURIComponent(paymentResult.order.number)}`}
+        >
+          Suivre ma commande
+        </a>
       </section>
     );
   }
@@ -282,7 +290,19 @@ export function CheckoutForm(_props: CheckoutFormProps) {
             type="text"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            placeholder="Ex : Quartier Haie Vive, près de la pharmacie"
+            placeholder="Ex : Gombe, avenue du Commerce, près de la pharmacie"
+          />
+        </label>
+
+        <label className="field">
+          <span>Votre téléphone (suivi du colis et messages sur votre commande)</span>
+          <input
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="+243 8XX XXX XXX"
           />
         </label>
 
@@ -320,16 +340,7 @@ export function CheckoutForm(_props: CheckoutFormProps) {
         </div>
 
         {paymentMethod === 'mobile_money' && (
-          <label className="field">
-            <span>Numéro Mobile Money</span>
-            <input
-              type="tel"
-              inputMode="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="+229 90000000"
-            />
-          </label>
+          <p className="hint">La demande de paiement Mobile Money part vers le téléphone indiqué plus haut.</p>
         )}
 
         <button type="submit" className="btn btn-primary" disabled={submitting || cartLines.length === 0}>
