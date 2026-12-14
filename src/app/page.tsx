@@ -50,6 +50,19 @@ export default function HomePage() {
     };
   }, []);
 
+  // Lien de partage d'un produit (#produit-…) : le catalogue arrive après le
+  // chargement de la page, donc on fait défiler jusqu'au produit une fois affiché.
+  useEffect(() => {
+    if (loading || products.length === 0) return;
+    const hash = decodeURIComponent(window.location.hash.slice(1));
+    if (!hash.startsWith('produit-')) return;
+    const target = document.getElementById(hash);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.classList.add('product-highlight');
+    }
+  }, [loading, products]);
+
   return (
     <main className="home">
       <section className="hero" aria-labelledby="hero-title">

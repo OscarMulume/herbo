@@ -15,6 +15,8 @@ import { env } from '@/lib/config/env';
 import { toFriendlyMessage } from '@/lib/utils/errors';
 import { STATUS_LABELS, TRACKING_STEPS, distanceKm, freshnessLabel, stepStates } from '@/lib/tracking/status';
 import { trackOrder, type TrackingResult } from '@/services/tracking.service';
+import { QrCode } from '@/components/qr/QrCode';
+import { orderTrackingUrl, siteBaseUrl } from '@/lib/qr/links';
 
 const TrackingMap = dynamic(() => import('./TrackingMap'), {
   ssr: false,
@@ -160,6 +162,16 @@ export function TrackOrder() {
               courier={result.courier ? { lat: result.courier.lat, lng: result.courier.lng } : null}
             />
           )}
+
+          <details className="qr-details">
+            <summary>Code QR de cette commande</summary>
+            <p className="hint">Il ouvre cette page. Le numéro de téléphone reste demandé pour voir le suivi.</p>
+            <QrCode
+              value={orderTrackingUrl(siteBaseUrl(), result.orderNumber)}
+              caption={result.orderNumber}
+              fileName={`commande-${result.orderNumber}`}
+            />
+          </details>
         </section>
       )}
     </div>

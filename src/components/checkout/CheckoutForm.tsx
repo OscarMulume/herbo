@@ -30,6 +30,8 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import type { DeliveryZone, GeolocationPoint, PaymentMethod, Product } from '@/types';
 import { LocationPicker } from './LocationPicker';
 import { WhatsAppOrderForm } from './WhatsAppOrderForm';
+import { QrCode } from '@/components/qr/QrCode';
+import { orderTrackingUrl, siteBaseUrl } from '@/lib/qr/links';
 
 /** Props du composant (aucune dépendance serveur : tout est chargé côté client). */
 export interface CheckoutFormProps {}
@@ -225,6 +227,14 @@ export function CheckoutForm(_props: CheckoutFormProps) {
         >
           Suivre ma commande
         </a>
+        <p className="hint">
+          Ce code QR ouvre le suivi de votre commande. Gardez-le : vous pouvez aussi le montrer au livreur.
+        </p>
+        <QrCode
+          value={orderTrackingUrl(siteBaseUrl(), paymentResult.order.number)}
+          caption={paymentResult.order.number}
+          fileName={`commande-${paymentResult.order.number}`}
+        />
       </section>
     );
   }

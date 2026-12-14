@@ -21,6 +21,14 @@ Branche : `amelioration/suivi-securite-messages-2026-12-14`. Rien n'est publié 
 - Dans l'administration des commandes : message prêt (reçue, payée, en route, livrée, annulée) avec lien de suivi, ouvert dans WhatsApp ou en SMS **vers le numéro du client de cette commande uniquement**. Le journal dit « préparé », jamais « envoyé ».
 - Envoi totalement automatique : nécessite un fournisseur payant (WhatsApp Business Platform ou SMS). Non activé.
 
+### Codes QR (ajout du 14 décembre, demande « option code QR partout »)
+- Générés dans le navigateur (bibliothèque `qrcode`), sans service externe, téléchargeables en PNG.
+- Confirmation de commande et page de suivi : code QR qui ouvre le suivi de la commande (le téléphone reste demandé).
+- Chaque produit : bouton « Partager (code QR) » ; le lien ouvre le catalogue positionné sur le produit.
+- Administration : code QR de la boutique (affiches, autocollants) et code QR de chaque colis pour l'étiquette.
+- Espace livreur : lecture d'un code QR avec la caméra (navigateurs qui ont un lecteur intégré, comme Chrome sur Android), ou saisie du numéro, pour vérifier qu'un colis fait partie de ses livraisons. Rien n'est enregistré en base.
+- Paiement par code QR mobile money : non inclus.
+
 ### Thèmes jour et nuit
 - Les deux thèmes existaient déjà. Le bouton affiche maintenant « Jour » ou « Nuit », plus grand, accessible ; couleur de la barre du navigateur selon le thème.
 
@@ -30,7 +38,7 @@ Branche : `amelioration/suivi-securite-messages-2026-12-14`. Rien n'est publié 
 
 ## Vérifications
 - `npm run typecheck` : OK. `npm run lint` : aucune erreur.
-- `npm test` : 44 tests verts (dont 13 tests SQL sur une base locale PGlite), 1 ignoré.
+- `npm test` : 47 tests verts (dont 13 tests SQL sur une base locale PGlite), 1 ignoré.
 - `npm run build` : 11 pages générées sans erreur.
 
 ## En attente d'Oscar

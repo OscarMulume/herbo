@@ -8,6 +8,8 @@
 
 import { AddToCartButton } from './AddToCartButton';
 import { ProductImage } from './ProductImage';
+import { ProductShareQr } from '@/components/qr/ProductShareQr';
+import { productAnchor } from '@/lib/qr/links';
 import { formatMoney } from '@/lib/utils/formatters';
 import type { Product } from '@/types';
 
@@ -27,7 +29,7 @@ export interface ProductCardProps {
  */
 export function ProductCard({ product, priority = false }: ProductCardProps) {
   return (
-    <article className="product-card">
+    <article className="product-card" id={productAnchor(product.slug)}>
       <ProductImage src={product.images[0]} alt={product.name} priority={priority} />
 
       <div className="product-body">
@@ -39,6 +41,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
           <span className="product-price">{formatMoney(product.price)}</span>
           <AddToCartButton productId={product.id} productName={product.name} stock={product.stockQuantity} />
         </div>
+        <ProductShareQr slug={product.slug} name={product.name} />
       </div>
     </article>
   );

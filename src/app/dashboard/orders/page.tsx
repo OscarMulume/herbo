@@ -18,6 +18,8 @@ import { createBrowserClient } from '@/lib/supabase/client';
 import { CustomerMessagePanel, type PreparedMessage } from '@/components/dashboard/CustomerMessagePanel';
 import { formatMoney } from '@/lib/utils/formatters';
 import type { Order, OrderStatus } from '@/types';
+import { QrCode } from '@/components/qr/QrCode';
+import { orderTrackingUrl, siteBaseUrl } from '@/lib/qr/links';
 
 /** Libellés lisibles des statuts (triés du plus récent au plus ancien). */
 const STATUS_ORDER: OrderStatus[] = [
@@ -164,6 +166,16 @@ function OrderCard({
           Aucun livreur : donnez le rôle « driver » à un compte pour qu&apos;il apparaisse ici.
         </p>
       )}
+
+      <details className="qr-details mt-3">
+        <summary>Code QR du colis (à imprimer sur l&apos;étiquette)</summary>
+        <QrCode
+          value={orderTrackingUrl(siteBaseUrl(), order.orderNumber)}
+          caption={order.orderNumber}
+          fileName={`colis-${order.orderNumber}`}
+          size={150}
+        />
+      </details>
 
       <CustomerMessagePanel
         client={client}

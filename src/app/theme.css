@@ -274,3 +274,20 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .tracking-step.current .tracking-dot { animation: none; }
 }
+
+/* ---------- Codes QR ---------- */
+.qr { display: inline-flex; flex-direction: column; align-items: center; gap: .5rem; margin: .75rem 0; }
+.qr-img { background: #fff; padding: 6px; border-radius: 8px; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+.qr-img svg { width: 100%; height: 100%; display: block; }
+.qr-img-empty { opacity: .3; }
+.qr figcaption { font-weight: 600; font-size: .95rem; text-align: center; word-break: break-all; }
+.qr-actions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+.qr-details { margin-top: .75rem; }
+.qr-details > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.product-share { margin-top: .5rem; }
+.btn-sm { min-height: 36px; padding: .25rem .75rem; font-size: .875rem; }
+.qr-scanner { display: flex; flex-direction: column; gap: .75rem; }
+.qr-video { width: 100%; max-width: 360px; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: #000; }
+.qr-manual { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-end; }
+.driver-verified { outline: 3px solid var(--color-primary, #1f7a4d); outline-offset: 2px; }
+.product-highlight { outline: 3px solid var(--color-primary); outline-offset: 3px; }

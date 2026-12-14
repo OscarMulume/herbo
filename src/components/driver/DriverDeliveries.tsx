@@ -17,6 +17,9 @@ import { createBrowserClient } from '@/lib/supabase/client';
 import { env } from '@/lib/config/env';
 import { STATUS_LABELS } from '@/lib/tracking/status';
 import type { OrderStatus } from '@/types';
+import { QrScanner } from '@/components/qr/QrScanner';
+import { orderNumberFromScan } from '@/lib/qr/links';
+import { normalizeOrderNumber } from '@/lib/tracking/status';
 
 const SEND_EVERY_MS = 15_000;
 
@@ -73,6 +76,7 @@ function DriverDeliveriesInner() {
   const [error, setError] = useState<string | null>(null);
   const [sharingId, setSharingId] = useState<string | null>(null);
   const [lastSent, setLastSent] = useState<string | null>(null);
+  const [scanned, setScanned] = useState<{ id: string | null; text: string } | null>(null);
   const watchId = useRef<number | null>(null);
   const lastSentAt = useRef(0);
 
@@ -177,6 +181,20 @@ function DriverDeliveriesInner() {
     await load();
   };
 
+  const onScan = useCallback(
+    (text: string) => {
+      const number = orderNumberFromScan(text);
+      const match = number ? deliveries.find((d) => normalizeOrderNumber(d.orderNumber) === number) : undefined;
+      if (match) {
+        setScanned({ id: match.id, text: `Commande ${match.orderNumber} : c’est bien une de vos livraisons.` });
+        document.getElementById(`livraison-${match.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        setScanned({ id: null, text: 'Ce code ne correspond à aucune de vos livraisons. Vérifiez le colis.' });
+      }
+    },
+    [deliveries],
+  );
+
   if (!ready) return <p className="hint">Chargement…</p>;
   if (!session) return <LoginForm client={client} />;
 
@@ -189,9 +207,24 @@ function DriverDeliveriesInner() {
       </p>
       {error && <p className="field-error" role="alert">{error}</p>}
       {deliveries.length === 0 && <p className="notice">Aucune livraison ne vous est assignée pour le moment.</p>}
+      {deliveries.length > 0 && (
+        <div className="panel">
+          <p className="hint">
+            Scannez le code QR de l’étiquette du colis, ou celui que le client montre sur son téléphone, pour vérifier
+            qu’il s’agit de la bonne commande.
+          </p>
+          <QrScanner onResult={onScan} />
+          {scanned && (
+            <p className={scanned.id ? 'notice' : 'field-error'} role="status">
+              {scanned.text}
+            </p>
+          )}
+        </div>
+      )}
       <ul className="driver-list">
         {deliveries.map((d) => (
-          <li key={d.id} className="panel">
+          <li key={d.id} id={`livraison-${d.id}`} className={`panel${scanned?.id === d.id ? ' driver-verified' : ''}`}>
+            {scanned?.id === d.id && <p className="tracking-status">Code QR vérifié</p>}
             <h2>
               {d.orderNumber} · <span className="tracking-status">{STATUS_LABELS[d.status]}</span>
             </h2>
