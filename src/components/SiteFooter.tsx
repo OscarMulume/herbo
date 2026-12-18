@@ -6,6 +6,7 @@
 // ==============================================================================
 
 import Link from 'next/link';
+import { SiteShareQr } from '@/components/qr/SiteShareQr';
 
 /** Année de copyright (figée pour l'export statique). */
 const COPYRIGHT_YEAR = 2026;
@@ -33,6 +34,7 @@ export function SiteFooter() {
             Espace vendeur
           </Link>
         </nav>
+        <SiteShareQr />
       </div>
     </footer>
   );

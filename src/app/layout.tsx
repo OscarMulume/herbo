@@ -20,6 +20,13 @@ export const metadata: Metadata = {
   description:
     'E-commerce de remèdes traditionnels, huiles essentielles et produits de santé artisanaux, avec livraison à domicile.',
   manifest: '/herbo/manifest.webmanifest',
+  // Site discret : demande aux moteurs de recherche de ne pas l'indexer ni suivre ses liens.
+  robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+    googleBot: { index: false, follow: false, noimageindex: true },
+  },
   themeColor: '#1f7a4d',
   viewport: 'width=device-width, initial-scale=1',
   appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Herbo' },

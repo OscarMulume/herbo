@@ -16,6 +16,8 @@ import { useEffect, useState } from 'react';
 import { createBrowserClient } from '@/lib/supabase/client';
 import { formatMoney } from '@/lib/utils/formatters';
 import { getDashboardStats, type DashboardStats } from '@/services/data/dashboard.repository';
+import { QrCode } from '@/components/qr/QrCode';
+import { shopUrl, siteBaseUrl } from '@/lib/qr/links';
 
 /** Icône SVG minimale (aucune dépendance externe). */
 function Icon({ d, className = '' }: { d: string; className?: string }) {
@@ -163,6 +165,16 @@ export default function DashboardPage() {
           l&apos;inventaire sont, eux, en lecture publique.
         </p>
       )}
+
+      <section className="mt-8 rounded-card border border-gray-200 bg-white p-5 shadow-card dark:border-gray-700 dark:bg-gray-800">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Code QR de la boutique</h2>
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          À imprimer sur vos affiches, cartes de visite, sacs et autocollants : il ouvre la boutique.
+        </p>
+        <div className="mt-4">
+          <QrCode value={shopUrl(siteBaseUrl())} caption="Herbo" fileName="herbo-boutique" size={200} />
+        </div>
+      </section>
     </>
   );
 }
