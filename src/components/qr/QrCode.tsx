@@ -25,6 +25,19 @@ export interface QrCodeProps {
 export function QrCode({ value, caption, fileName = 'code-qr', size = 180 }: QrCodeProps) {
   const [svg, setSvg] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [canShare, setCanShare] = useState(false);
+
+  useEffect(() => {
+    setCanShare(typeof navigator !== 'undefined' && typeof navigator.share === 'function');
+  }, []);
+
+  async function share() {
+    try {
+      await navigator.share({ title: caption ?? 'Herbo', url: value });
+    } catch {
+      // partage annulé par la personne : rien à faire
+    }
+  }
 
   useEffect(() => {
     let alive = true;
@@ -71,6 +84,11 @@ export function QrCode({ value, caption, fileName = 'code-qr', size = 180 }: QrC
       )}
       {caption && <figcaption>{caption}</figcaption>}
       <div className="qr-actions">
+        {canShare && (
+          <button type="button" className="btn btn-ghost" onClick={() => void share()}>
+            Partager
+          </button>
+        )}
         <button type="button" className="btn btn-ghost" onClick={() => void download()}>
           Télécharger
         </button>

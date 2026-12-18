@@ -27,6 +27,9 @@ Branche : `amelioration/suivi-securite-messages-2026-12-14`. Rien n'est publié 
 - Chaque produit : bouton « Partager (code QR) » ; le lien ouvre le catalogue positionné sur le produit.
 - Administration : code QR de la boutique (affiches, autocollants) et code QR de chaque colis pour l'étiquette.
 - Espace livreur : lecture d'un code QR avec la caméra (navigateurs qui ont un lecteur intégré, comme Chrome sur Android), ou saisie du numéro, pour vérifier qu'un colis fait partie de ses livraisons. Rien n'est enregistré en base.
+- Pied de page (toutes les pages) : bouton « Partager le site (code QR) ».
+- Sur téléphone, bouton « Partager » qui ouvre WhatsApp ou les autres applications du téléphone.
+- Vérification (18 décembre) : chaque code (site, produit, commande) est relu par un lecteur QR dans les tests, en petite et grande taille.
 - Paiement par code QR mobile money : non inclus.
 
 ### Thèmes jour et nuit
@@ -38,7 +41,7 @@ Branche : `amelioration/suivi-securite-messages-2026-12-14`. Rien n'est publié 
 
 ## Vérifications
 - `npm run typecheck` : OK. `npm run lint` : aucune erreur.
-- `npm test` : 47 tests verts (dont 13 tests SQL sur une base locale PGlite), 1 ignoré.
+- `npm test` : 50 tests verts (dont 13 tests SQL sur une base locale PGlite), 1 ignoré.
 - `npm run build` : 11 pages générées sans erreur.
 
 ## En attente d'Oscar
